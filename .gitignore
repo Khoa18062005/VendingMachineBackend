@@ -1,0 +1,12 @@
+# Bảo mật: Không commit file .env lên Git
+.env
+
+# Build output
+*.exe
+*.exe~
+
+# Test binary
+*.test
+
+# Profiling data
+*.prof
