@@ -154,8 +154,37 @@ func NewRouter(machine *state.VendingMachine) *http.ServeMux {
 
 		err := machine.SelectProduct(productID)
 
-		// [BUG-04 FIX] Nếu mua thành công, đồng bộ giảm tồn kho trong Database
-		// (sold_state.go đã giảm Count trong RAM, còn đây giảm trong DB)
+		httpStatus := http.StatusOK
+		status := "success"
+		if err != nil {
+			httpStatus = http.StatusBadRequest
+			status = "error"
+		}
+
+		writeJSON(w, httpStatus, APIResponse{
+			Status:         status,
+			Message:        machine.GetLastMessage(),
+			CurrentState:   machine.GetCurrentStateName(),
+			CurrentBalance: machine.CurrentBalance,
+			Count:          machine.GetCount(),
+		})
+	}))
+
+	// ─────────────────────────────────────────────────────────────────────────
+	// Endpoint 4: Xuất hàng (Dispense) — bước riêng sau khi chọn sản phẩm
+	// ─────────────────────────────────────────────────────────────────────────
+	mux.HandleFunc("/api/machine/dispense", corsMiddleware(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "Phương thức không được hỗ trợ", http.StatusMethodNotAllowed)
+			return
+		}
+
+		// Lưu productID trước khi Dispense reset nó
+		productID := machine.SelectProductID
+
+		err := machine.Dispense()
+
+		// Nếu xuất hàng thành công, đồng bộ giảm tồn kho trong Database
 		if err == nil && config.DB != nil {
 			config.DB.Exec(
 				"UPDATE machine_inventories SET quantity = quantity - 1 WHERE product_id = ? AND quantity > 0",

@@ -5,7 +5,7 @@ import "fmt"
 type HasMoneyState struct{}
 
 func (s *HasMoneyState) InsertMoney(vm *VendingMachine, amount int) error {
-	vm.LastMessage = "Lỗi: Máy đã có tiền! Vui lòng chọn sản phẩm hoặc rút tiền cũ ra."
+	vm.LastMessage = "Lỗi: Máy đã có tiền! Vui lòng chọn sản phẩm hoặc ấn hủy giao dịch để nhận lại tiền."
 	return fmt.Errorf("already has money")
 }
 
@@ -29,16 +29,16 @@ func (s *HasMoneyState) SelectProduct(vm *VendingMachine, productID uint) error 
 	if vm.SelectedProductPrice > 0 && vm.CurrentBalance < vm.SelectedProductPrice {
 		shortage := vm.SelectedProductPrice - vm.CurrentBalance
 		vm.LastMessage = fmt.Sprintf(
-			"Số dư không đủ! Bạn có %d VNĐ, cần nạp thêm %d VNĐ nữa.",
+			"Số dư không đủ! Bạn có %d VNĐ, cần nạp thêm %d VNĐ, bạn vui lòng ấn 'Hủy giao dịch' để nhận lại tiền và nạp nhiều hơn số tiền đủ để mua sản phẩm.",
 			vm.CurrentBalance, shortage,
 		)
 		return fmt.Errorf("insufficient balance: have %d, need %d", vm.CurrentBalance, vm.SelectedProductPrice)
 	}
 
 	vm.SelectProductID = int(productID)
-	vm.LastMessage = "Xác nhận sản phẩm hợp lệ. Đang tiến hành xuất hàng..."
+	vm.LastMessage = "Đơn hàng đã được xử lý. Vui lòng bấm 'Nhận hàng' để nhận sản phẩm hoặc ấn 'Hủy giao dịch' để nhận lại tiền."
 	vm.SetState(vm.SoldState)
-	return vm.Dispense()
+	return nil
 }
 
 func (s *HasMoneyState) Dispense(vm *VendingMachine) error {

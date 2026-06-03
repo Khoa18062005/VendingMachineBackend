@@ -6,7 +6,7 @@ type NoMoneyState struct{}
 
 func (s *NoMoneyState) InsertMoney(vm *VendingMachine, amount int) error {
 	vm.CurrentBalance += amount
-	vm.LastMessage = fmt.Sprintf("Nạp thành công %d VNĐ. Hệ thống chuyển sang trạng thái HasMoneyState.", amount)
+	vm.LastMessage = fmt.Sprintf("Nạp thành công %d VNĐ. Quý khách vui lòng chọn sản phẩm hoặc ấn hủy giao dịch để nhận lại tiền.", amount)
 	vm.SetState(vm.HasMoneyState)
 	return nil
 }

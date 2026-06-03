@@ -10,8 +10,13 @@ func (s *SoldState) InsertMoney(vm *VendingMachine, amount int) error {
 }
 
 func (s *SoldState) EjectMoney(vm *VendingMachine) (int, error) {
-	vm.LastMessage = "Lỗi: Giao dịch đã được chốt, không thể hủy bỏ vào lúc này!"
-	return 0, fmt.Errorf("cannot eject during dispense")
+	amountReturned := vm.CurrentBalance
+	vm.CurrentBalance = 0
+	vm.SelectedProductPrice = 0
+	vm.SelectProductID = 0
+	vm.LastMessage = fmt.Sprintf("Đã hủy giao dịch và hoàn trả %d VNĐ. Máy quay về trạng thái chờ.", amountReturned)
+	vm.SetState(vm.NoMoneyState)
+	return amountReturned, nil
 }
 
 func (s *SoldState) SelectProduct(vm *VendingMachine, productID uint) error {
